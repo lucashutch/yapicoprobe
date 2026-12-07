@@ -79,6 +79,11 @@
 #else
     #define CFG_TUD_CDC_UART          0
 #endif
+#if OPT_TARGET_UART2                               // CDC for second target UART IO
+    #define CFG_TUD_CDC_UART2         1
+#else
+    #define CFG_TUD_CDC_UART2         0
+#endif
 #if OPT_SIGROK                                     // CDC for sigrok IO
     #define CFG_TUD_CDC_SIGROK        1
 #else
@@ -110,7 +115,7 @@
 #else
     #define CFG_TUD_MSC               0
 #endif
-#define CFG_TUD_CDC                   (CFG_TUD_CDC_UART + CFG_TUD_CDC_SIGROK + CFG_TUD_CDC_DEBUG + CFG_TUD_CDC_SYSVIEW)
+#define CFG_TUD_CDC                   (CFG_TUD_CDC_UART + CFG_TUD_CDC_SIGROK + CFG_TUD_CDC_DEBUG + CFG_TUD_CDC_SYSVIEW + CFG_TUD_CDC_UART2)
 #if OPT_NET
     #if OPT_NET_PROTO_ECM  ||  OPT_NET_PROTO_RNDIS
         #define CFG_TUD_ECM_RNDIS     1            // RNDIS under Windows works only if it's the only class, so we try NCM for Linux
@@ -134,6 +139,11 @@
 #define CDC_DEBUG_N                   (CFG_TUD_CDC_UART + CFG_TUD_CDC_SIGROK + CFG_TUD_CDC_DEBUG - 1)
 #if OPT_CDC_SYSVIEW
     #define CDC_SYSVIEW_N             (CFG_TUD_CDC_UART + CFG_TUD_CDC_SIGROK + CFG_TUD_CDC_DEBUG + CFG_TUD_CDC_SYSVIEW - 1)
+#endif
+
+// UART2 comes last in the USB descriptor, so the numbering of all other CDCs is unchanged
+#if OPT_TARGET_UART2
+    #define CDC_UART2_N               (CFG_TUD_CDC_UART + CFG_TUD_CDC_SIGROK + CFG_TUD_CDC_DEBUG + CFG_TUD_CDC_SYSVIEW + CFG_TUD_CDC_UART2 - 1)
 #endif
 
 //------------- BUFFER SIZES -------------//

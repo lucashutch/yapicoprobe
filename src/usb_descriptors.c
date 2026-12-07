@@ -57,6 +57,9 @@ enum
 #if OPT_CDC_SYSVIEW
     STRID_INTERFACE_CDC_SYSVIEW,
 #endif
+#if OPT_TARGET_UART2
+    STRID_INTERFACE_CDC_UART2,
+#endif
 };
 
 
@@ -136,6 +139,10 @@ enum
     ITF_NUM_CDC_NCM_COM,
     ITF_NUM_CDC_NCM_DATA,
 #endif
+#if OPT_TARGET_UART2
+    ITF_NUM_CDC_UART2_COM,
+    ITF_NUM_CDC_UART2_DATA,
+#endif
     ITF_NUM_TOTAL
 };
 
@@ -179,7 +186,16 @@ enum
     CDC_NCM_NOTIFICATION_EP_CNT,
     CDC_NCM_DATA_EP_CNT,
 #endif
+#if OPT_TARGET_UART2
+    CDC_UART2_NOTIFICATION_EP_CNT,
+    CDC_UART2_DATA_EP_CNT,
+#endif
+    EP_CNT_END
 };
+
+// RP2040 has endpoints 1..15 (EP0 is the control endpoint) in each direction.
+// Notification and data endpoints of each function use different numbers, so the highest number used must fit.
+TU_VERIFY_STATIC(EP_CNT_END - 1 <= 15, "too many USB endpoints for RP2040");
 
 
 #if OPT_CMSIS_DAPV2
@@ -222,6 +238,11 @@ enum
     #define CDC_NCM_NOTIFICATION_EP_NUM     (CDC_NCM_NOTIFICATION_EP_CNT + 0x80)
     #define CDC_NCM_DATA_OUT_EP_NUM         (CDC_NCM_DATA_EP_CNT + 0x00)
     #define CDC_NCM_DATA_IN_EP_NUM          (CDC_NCM_DATA_EP_CNT + 0x80)
+#endif
+#if OPT_TARGET_UART2
+    #define CDC_UART2_NOTIFICATION_EP_NUM   (CDC_UART2_NOTIFICATION_EP_CNT + 0x80)
+    #define CDC_UART2_DATA_OUT_EP_NUM       (CDC_UART2_DATA_EP_CNT + 0x00)
+    #define CDC_UART2_DATA_IN_EP_NUM        (CDC_UART2_DATA_EP_CNT + 0x80)
 #endif
 
 
@@ -296,6 +317,9 @@ static uint8_t const desc_configuration[] =
                 50, (uint8_t)((uint8_t)NCM_NETWORK_CAPS_ETH_FILTER | (uint8_t)NCM_NETWORK_CAPS_NTB_INPUT_SIZE)),
     #endif
 #endif
+#if OPT_TARGET_UART2
+    TUD_CDC_DESCRIPTOR(ITF_NUM_CDC_UART2_COM, STRID_INTERFACE_CDC_UART2, CDC_UART2_NOTIFICATION_EP_NUM, 64, CDC_UART2_DATA_OUT_EP_NUM, CDC_UART2_DATA_IN_EP_NUM, 64),
+#endif
 };
 
 
@@ -332,6 +356,9 @@ static char const* string_desc_arr[] =
 #endif
 #if OPT_CDC_SYSVIEW
     [STRID_INTERFACE_CDC_SYSVIEW]  = "YAPicoprobe CDC-SysView",           // Interface descriptor for SysView CDC
+#endif
+#if OPT_TARGET_UART2
+    [STRID_INTERFACE_CDC_UART2]    = "YAPicoprobe UART2",                 // Interface descriptor for CDC UART2 (second target UART)
 #endif
 #if OPT_NET_PROTO_RNDIS
     [STRID_INTERFACE_NET]          = "YAPicoprobe RNDIS",                 // Interface descriptor for SysView RNDIS

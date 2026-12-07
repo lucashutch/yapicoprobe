@@ -45,6 +45,13 @@ pico_board_cmake_set(PICO_PLATFORM, rp2040)
 #define PROBE_UART_INTERFACE     uart1
 #define PROBE_UART_BAUDRATE      115200
 
+// UART2 config (second UART target <-> probe, separate CDC "YAPicoprobe UART2")
+// GP1 cannot be used because it is PROBE_PIO_PIN_SWDIR, so GP12/GP13 (UART0 TX/RX) are used.
+#define PROBE_UART2_TX           12
+#define PROBE_UART2_RX           13
+#define PROBE_UART2_INTERFACE    uart0
+#define PROBE_UART2_BAUDRATE     115200
+
 // sigrok config
 #define SIGROK_PIO               pio1
 #define SIGROK_SM                0                      // often hard coded

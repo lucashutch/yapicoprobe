@@ -61,6 +61,9 @@
 #if OPT_CDC_SYSVIEW
     #include "cdc/cdc_sysview.h"
 #endif
+#if OPT_TARGET_UART2
+    #include "cdc/cdc_uart2.h"
+#endif
 #if OPT_CMSIS_DAPV2
     #include "cmsis-dap/dap_server.h"
 #endif
@@ -150,6 +153,7 @@
 #define MSC_WRITER_THREAD_PRIO      (tskIDLE_PRIORITY + 8)        // this is only running on writing UF2 files
 #define SYSVIEW_TASK_PRIO           (tskIDLE_PRIORITY + 6)        // target -> host via SysView (CDC)
 #define UART_TASK_PRIO              (tskIDLE_PRIORITY + 5)        // target -> host via UART (CDC)
+#define UART2_TASK_PRIO             (tskIDLE_PRIORITY + 5)        // target -> host via UART2 (CDC)
 #define DAPV2_TASK_PRIO             (tskIDLE_PRIORITY + 3)        // DAPv2 execution
 #define RTT_CONSOLE_TASK_PRIO       (tskIDLE_PRIORITY + 1)        // target -> host via RTT, ATTENTION: this task can fully load the CPU depending on target RTT output
 
@@ -162,6 +166,11 @@ void tud_cdc_line_state_cb(uint8_t itf, bool dtr, bool rts)
 #if OPT_TARGET_UART
     if (itf == CDC_UART_N) {
         cdc_uart_line_state_cb(dtr, rts);
+    }
+#endif
+#if OPT_TARGET_UART2
+    if (itf == CDC_UART2_N) {
+        cdc_uart2_line_state_cb(dtr, rts);
     }
 #endif
 #if OPT_PROBE_DEBUG_OUT_CDC
@@ -191,6 +200,11 @@ void tud_cdc_line_coding_cb(uint8_t itf, cdc_line_coding_t const* line_coding)
         cdc_uart_line_coding_cb(line_coding);
     }
 #endif
+#if OPT_TARGET_UART2
+    if (itf == CDC_UART2_N) {
+        cdc_uart2_line_coding_cb(line_coding);
+    }
+#endif
     if (line_coding->bit_rate == 1200) {
         // restart into BOOTSEL mode
         reset_usb_boot(0, 0);
@@ -214,6 +228,11 @@ void tud_cdc_rx_cb(uint8_t itf)
 #if OPT_TARGET_UART
     if (itf == CDC_UART_N) {
         cdc_uart_rx_cb();
+    }
+#endif
+#if OPT_TARGET_UART2
+    if (itf == CDC_UART2_N) {
+        cdc_uart2_rx_cb();
     }
 #endif
 #if OPT_PROBE_DEBUG_OUT_CDC
@@ -240,6 +259,11 @@ void tud_cdc_tx_complete_cb(uint8_t itf)
 #if OPT_TARGET_UART
     if (itf == CDC_UART_N) {
         cdc_uart_tx_complete_cb();
+    }
+#endif
+#if OPT_TARGET_UART2
+    if (itf == CDC_UART2_N) {
+        cdc_uart2_tx_complete_cb();
     }
 #endif
 #if OPT_PROBE_DEBUG_OUT_CDC
@@ -412,6 +436,10 @@ void usb_thread(void *ptr)
 
 #if OPT_TARGET_UART
     cdc_uart_init(UART_TASK_PRIO);
+#endif
+
+#if OPT_TARGET_UART2
+    cdc_uart2_init(UART2_TASK_PRIO);
 #endif
 
 #if OPT_CDC_SYSVIEW
